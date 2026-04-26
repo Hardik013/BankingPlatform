@@ -36,12 +36,15 @@ export const getAccounts = async ({ userId }: getAccountsProps) => {
 
         const account = {
           id: accountData.account_id,
-          availableBalance: accountData.balances.available!,
-          currentBalance: accountData.balances.current!,
-          institutionId: institution.institution_id,
+          availableBalance: accountData.balances.available ?? 0,
+          currentBalance: accountData.balances.current ?? 0,
+          institutionId:
+            institution?.institution_id ??
+            accountsResponse.data.item.institution_id!,
+          institutionName: institution?.name ?? "",
           name: accountData.name,
           officialName: accountData.official_name,
-          mask: accountData.mask!,
+          mask: accountData.mask ?? "",
           type: accountData.type as string,
           subtype: accountData.subtype! as string,
           appwriteItemId: bank.$id,
@@ -79,8 +82,9 @@ export const getAccount = async ({ appwriteItemId }: getAccountProps) => {
     const transferTransactionsData = await getTransactionsByBankId({
       bankId: bank.$id,
     });
+    const transferDocs = transferTransactionsData?.documents ?? [];
 
-    const transferTransactions = transferTransactionsData.documents.map(
+    const transferTransactions = transferDocs.map(
       (transferData: Transaction) => ({
         id: transferData.$id,
         name: transferData.name!,
@@ -97,25 +101,28 @@ export const getAccount = async ({ appwriteItemId }: getAccountProps) => {
       institutionId: accountsResponse.data.item.institution_id!,
     });
 
-    const transactions = await getTransactions({
+    const plaidTransactions = await getTransactions({
       accessToken: bank?.accessToken,
     });
+    const plaidList = Array.isArray(plaidTransactions) ? plaidTransactions : [];
 
     const account = {
       id: accountData.account_id,
-      availableBalance: accountData.balances.available!,
-      currentBalance: accountData.balances.current!,
-      institutionId: institution.institution_id,
+      availableBalance: accountData.balances.available ?? 0,
+      currentBalance: accountData.balances.current ?? 0,
+      institutionId:
+        institution?.institution_id ??
+        accountsResponse.data.item.institution_id!,
+      institutionName: institution?.name ?? "",
       name: accountData.name,
       officialName: accountData.official_name,
-      mask: accountData.mask!,
+      mask: accountData.mask ?? "",
       type: accountData.type as string,
       subtype: accountData.subtype! as string,
       appwriteItemId: bank.$id,
     };
 
-    // sort transactions by date such that the most recent transaction is first
-      const allTransactions = [...transactions, ...transferTransactions].sort(
+    const allTransactions = [...plaidList, ...transferTransactions].sort(
       (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
     );
 
@@ -151,18 +158,18 @@ export const getTransactions = async ({
   accessToken,
 }: getTransactionsProps) => {
   let hasMore = true;
-  let transactions: any = [];
+  let transactions: any[] = [];
+  let cursor: string | undefined;
 
   try {
-    // Iterate through each page of new transaction updates for item
     while (hasMore) {
       const response = await plaidClient.transactionsSync({
         access_token: accessToken,
+        ...(cursor ? { cursor } : {}),
       });
 
       const data = response.data;
-
-      transactions = response.data.added.map((transaction) => ({
+      const page = data.added.map((transaction) => ({
         id: transaction.transaction_id,
         name: transaction.name,
         paymentChannel: transaction.payment_channel,
@@ -175,11 +182,14 @@ export const getTransactions = async ({
         image: transaction.logo_url,
       }));
 
+      transactions = [...transactions, ...page];
       hasMore = data.has_more;
+      cursor = data.next_cursor;
     }
 
     return parseStringify(transactions);
   } catch (error) {
-    console.error("An error occurred while getting the accounts:", error);
+    console.error("An error occurred while getting transactions:", error);
+    return parseStringify([]);
   }
 };

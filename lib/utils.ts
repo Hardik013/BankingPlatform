@@ -66,14 +66,18 @@ export const formatDateTime = (dateString: Date) => {
   };
 };
 
-export function formatAmount(amount: number): string {
+export function formatAmount(amount: number | undefined | null): string {
+  if (amount == null || Number.isNaN(Number(amount))) {
+    return "—";
+  }
+
   const formatter = new Intl.NumberFormat("en-US", {
     style: "currency",
     currency: "USD",
     minimumFractionDigits: 2,
   });
 
-  return formatter.format(amount);
+  return formatter.format(Number(amount));
 }
 
 export const parseStringify = (value: any) => JSON.parse(JSON.stringify(value));

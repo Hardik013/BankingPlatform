@@ -11,13 +11,14 @@ const RecentTransactions = ({
   appwriteItemId,
   page = 1,
 }: RecentTransactionsProps) => {
+  const txList = Array.isArray(transactions) ? transactions : []
   const rowsPerPage = 10;
-  const totalPages = Math.ceil(transactions.length / rowsPerPage);
+  const totalPages = Math.ceil(txList.length / rowsPerPage);
 
   const indexOfLastTransaction = page * rowsPerPage;
   const indexOfFirstTransaction = indexOfLastTransaction - rowsPerPage;
 
-  const currentTransactions = transactions.slice(
+  const currentTransactions = txList.slice(
     indexOfFirstTransaction, indexOfLastTransaction
   )
 

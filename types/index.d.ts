@@ -56,6 +56,8 @@ declare type Account = {
   officialName: string;
   mask: string;
   institutionId: string;
+  /** Display name from Plaid institution */
+  institutionName?: string;
   name: string;
   type: string;
   subtype: string;
@@ -154,6 +156,7 @@ declare interface HeaderBoxProps {
   title: string;
   subtext: string;
   user?: string;
+  mode?: "default" | "light";
 }
 
 declare interface MobileNavProps {

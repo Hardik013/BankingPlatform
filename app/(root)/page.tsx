@@ -3,6 +3,7 @@ import RecentTransactions from '@/components/RecentTransactions';
 import RightSidebar from '@/components/RightSidebar';
 import TotalBalanceBox from '@/components/TotalBalanceBox';
 import { getAccount, getAccounts } from '@/lib/actions/bank.actions';
+import { resolveTransactionsForDisplay } from '@/lib/resolveTransactionsForDisplay';
 import { getLoggedInUser } from '@/lib/actions/user.actions';
 
 const Home = async ({ searchParams: { id, page } }: SearchParamProps) => {
@@ -18,6 +19,9 @@ const Home = async ({ searchParams: { id, page } }: SearchParamProps) => {
   const appwriteItemId = (id as string) || accountsData[0]?.appwriteItemId;
 
   const account = await getAccount({ appwriteItemId })
+  const transactionsForUi = resolveTransactionsForDisplay(
+    account?.transactions
+  )
 
   return (
     <section className="home">
@@ -39,7 +43,7 @@ const Home = async ({ searchParams: { id, page } }: SearchParamProps) => {
 
         <RecentTransactions 
           accounts={accountsData}
-          transactions={account?.transactions}
+          transactions={transactionsForUi}
           appwriteItemId={appwriteItemId}
           page={currentPage}
         />
@@ -47,7 +51,7 @@ const Home = async ({ searchParams: { id, page } }: SearchParamProps) => {
 
       <RightSidebar 
         user={loggedIn}
-        transactions={account?.transactions}
+        transactions={transactionsForUi}
         banks={accountsData?.slice(0, 2)}
       />
     </section>

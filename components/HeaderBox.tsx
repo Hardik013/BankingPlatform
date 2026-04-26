@@ -1,10 +1,20 @@
-const HeaderBox = ({ type = "title", title, subtext, user }: HeaderBoxProps) => {
+import { cn } from "@/lib/utils"
+
+const HeaderBox = ({
+  type = "title",
+  title,
+  subtext,
+  user,
+  mode = "default",
+}: HeaderBoxProps) => {
   return (
-    <div className="header-box">
+    <div className={cn("header-box", mode === "light" && "header-box--light")}>
       <h1 className="header-box-title">
         {title}
-        {type === 'greeting' && (
-          <span className="text-bankGradient">
+        {type === "greeting" && (
+          <span
+            className={cn(mode === "light" ? "text-white" : "text-bankGradient")}
+          >
             &nbsp;{user}
           </span>
         )}
